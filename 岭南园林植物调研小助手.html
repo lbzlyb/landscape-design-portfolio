@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>岭南园林植物调研小助手｜风景园林课程调研工具</title>
+<style>
+/* ============================================================
+   岭南园林植物调研小助手 —— 样式表
+   设计方向：杂志编辑（Editorial · 学术克制版）
+     · 期刊报头式页眉 + 发丝规则线 + 章节编号
+     · 展示字 = CJK 衬线栈；正文 = CJK 黑体栈（户外强光可读性）
+     · 纸质暖白底 + 天空蓝主调 + 低饱和绿强调
+   可改项：所有颜色 / 字阶 / 间距均为 :root 变量，改主题只动这一处
+   ============================================================ */
+
+/* ---------- 设计令牌 ---------- */
+:root{
+  /* 色彩：60% 纸质底 / 30% 天空蓝 / 10% 低饱和绿 */
+  --c-bg:          #f2efe8;   /* 纸质暖白（非纯白） */
+  --c-surface:     #fbfaf7;   /* 卡片近白 */
+  --c-tint-sky:    #e9eff3;   /* 淡蓝底 */
+  --c-tint-green:  #ecf1e7;   /* 淡绿底 */
+  --c-text:        #1f2c36;   /* 近黑冷调，非纯黑 */
+  --c-muted:       #556770;   /* 次级文字（对比度已校） */
+  --c-sky:         #3a7ca5;   /* 天空蓝：结构 / 大字 / 边框 */
+  --c-sky-deep:    #2b5c7a;   /* 深天空蓝：正文级文字 */
+  --c-green:       #6d9160;   /* 低饱和绿：装饰 / 徽标底 */
+  --c-green-deep:  #4c7043;   /* 深绿：正文级文字与按钮底 */
+  --c-danger:      #a8443c;
+  --c-border:      #d9ddd6;   /* 常规边框 */
+  --c-rule:        #c3cdd3;   /* 发丝线（规则线） */
+  --c-focus:       #2b5c7a;
+
+  /* 字阶（模块化比例）+ 响应式展示字 */
+  --fs-2xs:.72rem; --fs-xs:.8rem;  --fs-sm:.875rem;
+  --fs-base:1rem;  --fs-md:1.125rem; --fs-lg:1.25rem;
+  --fs-xl:1.5rem;  --fs-2xl:1.875rem;
+  --fs-display:clamp(1.5rem, 1.1rem + 2vw, 2.4rem);
+
+  /* 字距与行长 */
+  --track-tight:-.02em;
+  --track-wide:.1em;
+  --measure:38em;        /* 中文正文约 28–40 字 / 行 */
+
+  /* 间距（4 / 8 / 12 / 16 / 24 / 32 / 48） */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
+  --sp-5:24px; --sp-6:32px; --sp-7:48px;
+
+  --radius:3px;                       /* 克制的小圆角，学术感 */
+  --shadow-1:0 1px 2px rgba(31,44,54,.05);
+  --shadow-2:0 4px 14px rgba(31,44,54,.07);
+
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --dur-fast:160ms; --dur-base:320ms; --dur-slow:640ms;
+
+  /* 字体：展示字用 CJK 衬线栈（离线可用，且不属于通用默认字体） */
+  --f-display:"LXGW WenKai","Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --f-body:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+
+body{
+  background:var(--c-bg);
+  color:var(--c-text);
+  font-family:var(--f-body);
+  font-size:var(--fs-base);
+  line-height:1.72;              /* 中文正文行高 ≥1.7 */
+  letter-spacing:.02em;          /* 中文正文字距 */
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+}
+
+/* ---------- 氛围层：渐变网格 + 纸质颗粒（纯内联，无外链） ---------- */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(46rem 30rem at 6% -10%, rgba(58,124,165,.14), transparent 62%),
+    radial-gradient(38rem 28rem at 102% 2%, rgba(109,145,96,.12), transparent 60%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
+  opacity:.05; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.masthead,.page,.site-footer{ position:relative; z-index:2; }
+
+/* ---------- 刊头（Editorial Masthead） ---------- */
+.masthead{
+  border-top:4px solid var(--c-sky-deep);
+  box-shadow:0 -1px 0 0 var(--c-sky);   /* 粗线外压一条细线，期刊双线刊头 */
+  background:var(--c-surface);
+  border-bottom:1px solid var(--c-border);
+}
+.masthead-inner{
+  max-width:1320px; margin:0 auto;
+  padding:var(--sp-5) var(--sp-5) var(--sp-4);
+  display:flex; flex-wrap:wrap; align-items:flex-end;
+  justify-content:space-between; gap:var(--sp-4);
+}
+.masthead h1{
+  margin:0;
+  font-family:var(--f-display);
+  font-size:var(--fs-display);
+  line-height:1.12;
+  letter-spacing:var(--track-tight);
+  color:var(--c-sky-deep);
+  font-weight:700;
+  text-wrap:balance;
+}
+.masthead h1 .sep{ color:var(--c-green); font-weight:400; }
+.masthead .sub{
+  display:inline-block;
+  margin:var(--sp-2) 0 0;
+  padding-top:var(--sp-2);
+  border-top:1px solid var(--c-rule);   /* 眉题短横线 */
+  font-size:var(--fs-xs);
+  color:var(--c-muted);
+  letter-spacing:.14em;
+}
+/* 刊号式元数据块：右侧信息栏，构成非对称 */
+.mast-meta{
+  font-size:var(--fs-xs);
+  color:var(--c-muted);
+  text-align:right;
+  line-height:1.9;
+  letter-spacing:.04em;
+  border-left:2px solid var(--c-rule);
+  padding-left:var(--sp-4);
+  font-variant-numeric:tabular-nums;
+}
+.mast-meta b{ display:block; color:var(--c-sky-deep); font-weight:700; letter-spacing:.08em; }
+
+/* ---------- 主栅格 ---------- */
+/* DOM 顺序 = 01→06（移动端自然流转）；
+   桌面端用显式行列把 04（名录汇总）放到右栏并跨 5 行，实现粘性跟随 */
+.page{
+  max-width:1320px; margin:0 auto;
+  padding:var(--sp-5);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:var(--sp-5); row-gap:var(--sp-5);
+  align-items:start;
+}
+.s-01{ grid-column:1; grid-row:1; }
+.s-02{ grid-column:1; grid-row:2; }
+.s-03{ grid-column:1; grid-row:3; }
+.s-04{ grid-column:2; grid-row:1 / span 5; }
+.s-05{ grid-column:1; grid-row:4; }
+.s-06{ grid-column:1; grid-row:5; }
+
+@media (max-width:900px){
+  .page{ padding:var(--sp-4); }
+  .s-01,.s-02,.s-03,.s-04,.s-05,.s-06{ grid-column:1; grid-row:auto; }
+  .masthead-inner{ padding:var(--sp-4); }
+  .mast-meta{
+    text-align:left; border-left:none;
+    border-top:2px solid var(--c-rule);
+    padding-left:0; padding-top:var(--sp-2);
+  }
+}
+
+/* ---------- 卡片：发丝线 + 章节编号，不用统一重阴影 ---------- */
+.card{
+  background:var(--c-surface);
+  border:1px solid var(--c-border);
+  border-radius:var(--radius);
+  padding:var(--sp-5);
+  box-shadow:var(--shadow-1);
+}
+.card-head{
+  display:flex; align-items:baseline; gap:var(--sp-3);
+  border-bottom:1px solid var(--c-rule);
+  padding-bottom:var(--sp-3);
+  margin-bottom:var(--sp-5);
+}
+/* 章节编号：衬线大字编号，编辑感记忆点 */
+.card-no{
+  font-family:var(--f-display);
+  font-size:var(--fs-xl);
+  font-weight:700;
+  color:var(--c-green);
+  letter-spacing:var(--track-tight);
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  flex:none;
+}
+.card-title{
+  margin:0;
+  font-family:var(--f-display);
+  font-size:var(--fs-lg);
+  font-weight:700;
+  color:var(--c-sky-deep);
+  letter-spacing:.01em;
+}
+.card-note{
+  margin-left:auto; font-size:var(--fs-2xs); color:var(--c-muted);
+  letter-spacing:.1em; flex:none;
+}
+
+/* ---------- 表单 ---------- */
+.field{ margin-bottom:var(--sp-4); }
+.field label{
+  display:block;
+  font-size:var(--fs-sm);
+  font-weight:600;
+  color:var(--c-text);
+  letter-spacing:.04em;
+  margin-bottom:var(--sp-2);
+}
+.field label .req{ color:var(--c-danger); }
+.field input,.field select,.field textarea{
+  width:100%;
+  padding:11px 12px;
+  font-family:var(--f-body);
+  font-size:var(--fs-base);         /* ≥16px，iOS 聚焦不放大 */
+  color:var(--c-text);
+  background:#fdfdfc;
+  border:1px solid var(--c-border);
+  border-radius:var(--radius);
+  line-height:1.5;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:2px solid var(--c-focus);
+  outline-offset:2px;
+  border-color:var(--c-sky);
+}
+.field textarea{ resize:vertical; min-height:62px; }
+/* 错误态 */
+.field input.is-err,.field select.is-err{ border-color:var(--c-danger); background:#fdf5f4; }
+.field-hint{ font-size:var(--fs-xs); color:var(--c-muted); margin-top:var(--sp-2); max-width:var(--measure); }
+
+.grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:0 var(--sp-4); }
+.grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:0 var(--sp-4); }
+@media (max-width:560px){
+  .grid-2,.grid-3{ grid-template-columns:1fr; }
+}
+
+/* 必填错误提示条 */
+.form-error{
+  display:none;
+  border-left:3px solid var(--c-danger);
+  background:#fdf5f4;
+  color:var(--c-danger);
+  font-size:var(--fs-sm);
+  padding:var(--sp-2) var(--sp-3);
+  border-radius:var(--radius);
+  margin-bottom:var(--sp-4);
+}
+.form-error.show{ display:block; }
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px;                       /* 触摸目标 ≥44px */
+  padding:10px 18px;
+  font-family:var(--f-body);
+  font-size:var(--fs-base);
+  font-weight:600;
+  border:1px solid transparent;
+  border-radius:var(--radius);
+  cursor:pointer;
+  background:var(--c-sky-deep);
+  color:#fff;
+}
+.btn:active{ transform:translateY(1px); }
+.btn.green{ background:var(--c-green-deep); }
+.btn.ghost{ background:transparent; color:var(--c-sky-deep); border-color:var(--c-sky); }
+.btn.ghost:active{ background:var(--c-tint-sky); }
+.btn.danger{ background:var(--c-danger); }
+.btn.small{ min-height:32px; padding:4px 10px; font-size:var(--fs-sm); }
+.btn:disabled{ background:#cfd6da; border-color:#cfd6da; color:#7b878e; cursor:not-allowed; }
+.btn:focus-visible{ outline:2px solid var(--c-focus); outline-offset:2px; }
+a.btn{ text-decoration:none; }
+.btn-row{ display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-2); }
+
+/* ---------- 参考库 ---------- */
+.ref-select{ width:100%; }
+.ref-detail{
+  border:1px solid var(--c-border);
+  border-top:3px solid var(--c-green);
+  background:var(--c-tint-green);
+  border-radius:var(--radius);
+  padding:var(--sp-4);
+  margin-top:var(--sp-3);
+}
+.ref-detail .rd-name{
+  font-family:var(--f-display);
+  font-size:var(--fs-md);
+  font-weight:700;
+  color:var(--c-text);
+  margin-bottom:2px;
+}
+/* 拉丁学名：衬线斜体，遵循植物学书写惯例 */
+.ref-detail .rd-latin{
+  font-family:var(--f-display);
+  font-style:italic;
+  font-size:var(--fs-md);
+  color:var(--c-sky-deep);
+  margin-bottom:var(--sp-2);
+}
+.rd-grid{
+  display:grid; grid-template-columns:auto 1fr;
+  gap:2px var(--sp-3);
+  font-size:var(--fs-sm);
+  border-top:1px solid var(--c-rule);
+  padding-top:var(--sp-2);
+  margin:0;
+}
+.rd-grid dt{ color:var(--c-green-deep); font-weight:600; }
+.rd-grid dd{ margin:0; color:var(--c-text); }
+.ref-empty{ color:var(--c-muted); font-size:var(--fs-sm); margin:0; }
+
+/* ---------- 拍照识别（AI 辅助，需联网 + API Key） ---------- */
+.rec-block{
+  border:1px dashed var(--c-sky);
+  background:var(--c-tint-sky);
+  border-radius:var(--radius);
+  padding:var(--sp-4);
+  margin-bottom:var(--sp-5);
+}
+.rec-head{
+  display:flex; align-items:center; gap:var(--sp-3);
+  margin-bottom:var(--sp-3);
+}
+.rec-tag{
+  font-size:var(--fs-2xs); font-weight:700; letter-spacing:.1em;
+  color:#fff; background:var(--c-sky); padding:2px 8px; border-radius:2px;
+}
+.rec-title{
+  margin:0; font-family:var(--f-display); font-size:var(--fs-md);
+  font-weight:700; color:var(--c-sky-deep);
+}
+.rec-head .btn{ margin-left:auto; }
+.rec-settings{
+  border:1px solid var(--c-border); background:var(--c-surface);
+  border-radius:var(--radius); padding:var(--sp-4); margin-bottom:var(--sp-3);
+}
+.rec-preview{
+  border:1px dashed var(--c-sky); background:var(--c-surface);
+  border-radius:var(--radius); min-height:120px;
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:var(--sp-3); overflow:hidden;
+}
+.rec-preview img{ max-width:100%; max-height:280px; display:block; }
+.rec-empty{ text-align:center; color:var(--c-muted); font-size:var(--fs-sm); line-height:1.9; margin:0; padding:var(--sp-4); }
+.rec-empty span{ font-size:var(--fs-xs); }
+.rec-actions{ display:flex; flex-wrap:wrap; gap:var(--sp-3); }
+.rec-status{ font-size:var(--fs-sm); color:var(--c-sky-deep); margin:var(--sp-2) 0 0; min-height:1.4em; }
+.rec-status.err{ color:var(--c-danger); }
+.rec-hint{ font-size:var(--fs-sm); color:var(--c-muted); margin:var(--sp-2) 0 0; min-height:1.4em; }
+.rec-hint.ok{ color:var(--c-green-deep); font-weight:600; }
+.rec-guide{ border:1px solid var(--c-border); background:var(--c-surface); border-radius:var(--radius); padding:var(--sp-3) var(--sp-4); margin-bottom:var(--sp-3); }
+.rec-guide ol{ margin:var(--sp-1) 0 var(--sp-3); padding-left:1.25em; font-size:var(--fs-sm); line-height:1.9; color:var(--c-text); }
+.rec-guide ol b{ color:var(--c-sky-deep); }
+.rec-result{
+  border:1px solid var(--c-border); border-top:3px solid var(--c-green);
+  background:var(--c-tint-green); border-radius:var(--radius);
+  padding:var(--sp-4); margin-top:var(--sp-3);
+}
+.rec-result .rr-name{ font-family:var(--f-display); font-size:var(--fs-lg); font-weight:700; color:var(--c-text); margin-bottom:2px; }
+.rec-result .rr-latin{ font-family:var(--f-display); font-style:italic; font-size:var(--fs-md); color:var(--c-sky-deep); margin-bottom:var(--sp-2); }
+.rr-conf{ float:right; margin-top:4px; }
+.rec-rawtext{ background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius); padding:var(--sp-3); font-size:var(--fs-sm); white-space:pre-wrap; word-break:break-word; }
+.conf-high{ color:var(--c-green-deep); background:var(--c-tint-green); border-color:#c6d5bd; }
+.conf-mid { color:var(--c-sky-deep);   background:var(--c-tint-sky);   border-color:#bfd2dd; }
+.conf-low { color:#9a6a1f;             background:#f7f0e2;             border-color:#e2d4b5; }
+
+/* ---------- 徽标 ---------- */
+.badge{
+  display:inline-block;
+  padding:1px 7px;
+  border-radius:2px;
+  font-size:var(--fs-2xs);
+  font-weight:600;
+  border:1px solid;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.badge.tree  { color:var(--c-green-deep); background:var(--c-tint-green); border-color:#c6d5bd; }
+.badge.shrub { color:#557f4a;            background:#eff4ea;            border-color:#cddcc0; }
+.badge.ground{ color:var(--c-sky-deep);  background:var(--c-tint-sky);  border-color:#bfd2dd; }
+.badge.vine  { color:var(--c-muted);     background:#eef1f2;            border-color:#d0d7da; }
+.badge.aqua  { color:var(--c-sky-deep);  background:#e4eef4;            border-color:#b7cfe0; }
+.badge.native  { color:var(--c-green-deep); background:var(--c-tint-green); border-color:#c6d5bd; }
+.badge.exotic  { color:var(--c-sky-deep);   background:var(--c-tint-sky);   border-color:#bfd2dd; }
+.badge.unknown { color:var(--c-muted);      background:#eef1f2;            border-color:#d0d7da; }
+.badge.invasive{ color:#8a3f38;             background:#fbf0ef;            border-color:#e0c4c1; }
+
+/* ---------- 汇总区（右栏，桌面端粘性跟随） ---------- */
+.sticky-card{ position:sticky; top:var(--sp-4); }
+@media (max-width:900px){ .sticky-card{ position:static; } }
+
+.sum-meta{
+  border-bottom:1px solid var(--c-rule);
+  padding-bottom:var(--sp-2);
+  margin-bottom:var(--sp-3);
+  font-size:var(--fs-sm);
+  color:var(--c-muted);
+}
+.sum-meta b{ color:var(--c-sky-deep); font-weight:700; }
+/* 统计数字：衬线 + 等宽数字，编辑感 */
+.sum-stats{
+  display:flex; gap:0;
+  font-family:var(--f-display);
+  margin-bottom:var(--sp-4);
+}
+.sum-stats > div{ padding:0 var(--sp-5); }
+.sum-stats > div:first-child{ padding-left:0; }
+.sum-stats > div + div{ border-left:1px solid var(--c-rule); }
+.sum-stats .n{
+  font-size:var(--fs-xl); font-weight:700; color:var(--c-sky-deep);
+  font-variant-numeric:tabular-nums; line-height:1.1;
+}
+.sum-stats .t{ font-size:var(--fs-xs); color:var(--c-muted); letter-spacing:.06em; }
+
+.table-wrap{ overflow-x:auto; border:1px solid var(--c-border); border-radius:var(--radius); }
+table.tbl{
+  width:100%; border-collapse:collapse;
+  font-size:var(--fs-sm); white-space:nowrap;
+}
+table.tbl th,table.tbl td{
+  border-bottom:1px solid var(--c-border);
+  padding:9px 12px; text-align:left; vertical-align:middle;
+}
+table.tbl thead th{
+  background:var(--c-surface);
+  color:var(--c-muted);
+  font-weight:700;
+  font-size:var(--fs-2xs);
+  letter-spacing:.1em;
+  border-top:2px solid var(--c-sky-deep);
+  border-bottom:1px solid var(--c-sky);
+  position:sticky; top:0;
+}
+table.tbl tbody tr:nth-child(even){ background:#fafaf8; }
+table.tbl tbody tr:hover{ background:var(--c-tint-green); }
+.num{ font-variant-numeric:tabular-nums; text-align:right; }
+.latin{ font-family:var(--f-display); font-style:italic; color:var(--c-sky-deep); }
+.cn{ font-weight:600; }
+.empty{ padding:var(--sp-6) var(--sp-4); text-align:center; color:var(--c-muted); font-size:var(--fs-sm); }
+
+/* ---------- 样方打点（经纬度定位 + 布点示意） ---------- */
+.quad-block{
+  border:1px dashed var(--c-green);
+  background:var(--c-tint-green);
+  border-radius:var(--radius);
+  padding:var(--sp-4);
+  margin-top:var(--sp-4);
+}
+.quad-head{ display:flex; align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-3); }
+.quad-inputs{ display:grid; grid-template-columns:repeat(4,1fr); gap:0 var(--sp-4); }
+@media (max-width:560px){ .quad-inputs{ grid-template-columns:1fr 1fr; } }
+.quad-list{ margin-top:var(--sp-3); }
+.quad-item{
+  display:flex; align-items:center; gap:var(--sp-3);
+  padding:var(--sp-2) 0; border-bottom:1px dashed var(--c-border);
+  font-size:var(--fs-sm); flex-wrap:wrap;
+}
+.quad-item .q-code{ font-weight:700; color:var(--c-sky-deep); }
+.quad-item .q-pos{ color:var(--c-muted); font-variant-numeric:tabular-nums; }
+.quad-item .q-note{ color:var(--c-muted); }
+.quad-item .btn{ margin-left:auto; }
+.quad-plot{
+  margin-top:var(--sp-3);
+  border:1px solid var(--c-border); background:var(--c-surface);
+  border-radius:var(--radius); min-height:120px;
+}
+.quad-empty{ padding:var(--sp-4); text-align:center; color:var(--c-muted); font-size:var(--fs-sm); }
+.quad-plot svg{ display:block; width:100%; height:auto; }
+
+/* ---------- 统计概览（生活型 / 乡土性 / 优势种 图表） ---------- */
+.stat-block{ border-top:1px solid var(--c-rule); padding-top:var(--sp-4); margin-top:var(--sp-4); }
+.stat-headline{ font-size:var(--fs-sm); color:var(--c-muted); margin:0 0 var(--sp-3); }
+.stat-headline b{ color:var(--c-danger); font-weight:700; }
+.chart-group{ margin-bottom:var(--sp-4); }
+.chart-title{
+  font-size:var(--fs-xs); font-weight:700; letter-spacing:.08em;
+  color:var(--c-muted); margin-bottom:var(--sp-2);
+  border-left:2px solid var(--c-green); padding-left:var(--sp-2);
+}
+.bar-row{
+  display:grid; grid-template-columns:3.4rem 1fr 3.4rem;
+  align-items:center; gap:var(--sp-2); padding:3px 0;
+}
+.bar-label{ font-size:var(--fs-sm); color:var(--c-text); white-space:nowrap; }
+.bar-track{ height:10px; background:var(--c-tint-sky); border-radius:2px; overflow:hidden; }
+.bar-fill{ height:100%; border-radius:2px; }
+.bar-val{ font-size:var(--fs-xs); color:var(--c-muted); text-align:right; font-variant-numeric:tabular-nums; }
+
+/* ---------- 指引 / 规范 ---------- */
+.ol-guide{ margin:0; padding:0; list-style:none; counter-reset:g; }
+.ol-guide li{
+  counter-increment:g;
+  display:grid; grid-template-columns:2.8rem 1fr;
+  gap:var(--sp-4);
+  padding:var(--sp-4) 0;
+  border-bottom:1px solid var(--c-rule);
+  font-size:var(--fs-sm);
+}
+.ol-guide li:last-child{ border-bottom:none; }
+.ol-guide li::before{
+  content:"0" counter(g);
+  font-family:var(--f-display);
+  font-size:var(--fs-md);
+  font-weight:700;
+  color:var(--c-green);
+  line-height:1.3;
+  text-align:right;
+  padding-right:var(--sp-4);
+  border-right:1px solid var(--c-rule);
+}
+.ol-guide b{ color:var(--c-sky-deep); }
+
+.norm{
+  background:var(--c-tint-sky);
+  border:1px solid var(--c-border);
+  border-left:3px solid var(--c-sky);
+  border-radius:var(--radius);
+  padding:var(--sp-4);
+  font-size:var(--fs-sm);
+  max-width:var(--measure);
+}
+.norm ul{ margin:var(--sp-2) 0 0; padding-left:1.2em; }
+.norm li{ margin-bottom:var(--sp-1); }
+.norm b{ color:var(--c-sky-deep); }
+.keyterm{ font-family:var(--f-display); font-weight:700; color:var(--c-green-deep); }
+
+/* ---------- 页脚 ---------- */
+.site-footer{
+  max-width:1320px; margin:0 auto;
+  padding:var(--sp-4) var(--sp-5) var(--sp-6);
+  border-top:2px solid var(--c-rule);
+  display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-4);
+  justify-content:space-between; align-items:baseline;
+  font-size:var(--fs-xs); color:var(--c-muted);
+  letter-spacing:.04em;
+}
+.site-footer .f-brand{
+  font-family:var(--f-display);
+  color:var(--c-sky-deep); font-weight:700; letter-spacing:.06em;
+}
+
+/* ---------- 轻提示条 ---------- */
+#toast{
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+  background:var(--c-text); color:#fbfaf7;
+  padding:10px 20px; border-radius:var(--radius);
+  font-size:var(--fs-sm); max-width:90%;
+  box-shadow:var(--shadow-2);
+  opacity:0; visibility:hidden;
+  z-index:99;
+}
+#toast.show{ opacity:1; visibility:visible; }
+
+/* ---------- 一次编排好的入场序列（60–120ms 错峰） ---------- */
+.reveal{ opacity:0; transform:translateY(12px); }
+.reveal.is-in{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: no-preference){
+  .reveal{
+    transition:opacity var(--dur-slow) var(--ease-out),
+               transform var(--dur-slow) var(--ease-out);
+  }
+  #toast{ transition:opacity var(--dur-base) var(--ease-out), visibility var(--dur-base); }
+  .s-01.reveal{ transition-delay:0ms; }
+  .s-02.reveal{ transition-delay:70ms; }
+  .s-03.reveal{ transition-delay:140ms; }
+  .s-04.reveal{ transition-delay:40ms; }
+  .s-05.reveal{ transition-delay:210ms; }
+  .s-06.reveal{ transition-delay:280ms; }
+}
+/* 降级：减弱动效偏好下全部关闭 */
+@media (prefers-reduced-motion: reduce){
+  .reveal{ opacity:1 !important; transform:none !important; transition:none !important; }
+  #toast{ transition:none !important; }
+  .btn:active{ transform:none; }
+}
+
+/* ---------- 打印：输出干净调研单 ---------- */
+@media print{
+  body::before,body::after{ display:none !important; }
+  body{ background:#fff; }
+  .masthead{ border-top:3px solid #000; }
+  .card{ box-shadow:none; border:1px solid #999; break-inside:avoid; }
+  .btn-row,.ref-select-wrap,.mast-meta,#toast{ display:none !important; }
+  .page{ display:block; padding:0; }
+  .card{ margin-bottom:12px; }
+  .sticky-card{ position:static; }
+  table.tbl thead th{ position:static; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 刊头 ========== -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>岭南园林植物调研小助手<span class="sep">｜</span>风景园林课程调研工具</h1>
+      <p class="sub">课程实地植物调研 · 绿地勘察 · 植物名录整理</p>
+    </div>
+    <div class="mast-meta">
+      <b>岭南 · 惠州</b>
+      录入离线 · 识别联网<br>
+      数据存于本机浏览器<br>
+      仅供课程实践使用
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ① 调研地块信息 -->
+  <section class="s-01 reveal">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-no">01</span>
+        <h2 class="card-title">调研地块信息</h2>
+        <span class="card-note">样方基础信息</span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="sPlotName">地块名称<span class="req"> *</span></label>
+          <input id="sPlotName" type="text" placeholder="如：惠州学院南门口袋公园">
+        </div>
+        <div class="field">
+          <label for="sLocation">区位（经纬度 / 地点）</label>
+          <input id="sLocation" type="text" placeholder="如：23.11°N, 114.41°E 或 惠州西湖畔">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="sDate">调研日期</label>
+          <input id="sDate" type="date">
+        </div>
+        <div class="field">
+          <label for="sSurveyor">调研人</label>
+          <input id="sSurveyor" type="text" placeholder="姓名 / 小组">
+        </div>
+        <div class="field">
+          <label for="sQuadrat">样方编号</label>
+          <input id="sQuadrat" type="text" placeholder="如 Q-01">
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="sHabitat">生境类型</label>
+          <select id="sHabitat">
+            <option value="">— 请选择 —</option>
+            <option>疏林草地</option><option>滨水绿地</option><option>道路绿化</option>
+            <option>屋顶花园</option><option>庭院绿地</option><option>公园绿地</option>
+            <option>边坡绿地</option><option>其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sLight">光照条件</label>
+          <select id="sLight">
+            <option value="">— 请选择 —</option>
+            <option>全日照</option><option>半阴</option><option>阴蔽</option><option>林下</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sSoil">土壤湿度</label>
+          <select id="sSoil">
+            <option value="">— 请选择 —</option>
+            <option>干旱</option><option>偏干</option><option>湿润</option><option>积水（湿生）</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="max-width:33%">
+        <label for="sDisturb">人为干扰程度</label>
+        <select id="sDisturb">
+          <option value="">— 请选择 —</option>
+          <option>无</option><option>轻度</option><option>中度</option><option>重度</option>
+        </select>
+      </div>
+
+      <!-- 样方打点：记录每个样方的编号 + 经纬度，自动生成布点示意 -->
+      <div class="quad-block">
+        <div class="quad-head">
+          <span class="rec-tag">样方打点</span>
+          <h3 class="rec-title">样方布设（经纬度定位）</h3>
+        </div>
+        <div class="quad-inputs">
+          <div class="field">
+            <label for="qCode">样方编号<span class="req"> *</span></label>
+            <input id="qCode" type="text" placeholder="如 Q-01">
+          </div>
+          <div class="field">
+            <label for="qLng">经度 lng</label>
+            <input id="qLng" type="text" inputmode="decimal" placeholder="114.4100">
+          </div>
+          <div class="field">
+            <label for="qLat">纬度 lat</label>
+            <input id="qLat" type="text" inputmode="decimal" placeholder="23.1100">
+          </div>
+          <div class="field">
+            <label for="qNote">备注</label>
+            <input id="qNote" type="text" placeholder="如：滨水样方">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn green" id="btnAddQuad" type="button">＋ 添加样方</button>
+          <button class="btn ghost" id="btnQuadClear" type="button">清空样方</button>
+        </div>
+        <div class="quad-list" id="quadList"><p class="ref-empty">尚未添加样方，填入编号与经纬度后点「添加样方」。</p></div>
+        <div class="quad-plot" id="quadPlot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 植物信息录入 -->
+  <section class="s-02 reveal">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-no">02</span>
+        <h2 class="card-title">植物信息录入</h2>
+        <span class="card-note">可连续添加多条</span>
+      </div>
+
+      <!-- 拍照识别（AI 辅助，需联网 + API Key） -->
+      <div class="rec-block">
+        <div class="rec-head">
+          <span class="rec-tag">AI 辅助</span>
+          <h3 class="rec-title">拍照识别植物</h3>
+          <button class="btn small ghost" id="btnRecSettings" type="button" aria-expanded="false">识别设置</button>
+        </div>
+
+        <div class="rec-settings" id="recSettings" hidden>
+          <div class="rec-guide">
+            <p class="field-hint" style="margin:0 0 var(--sp-2)">识别需联网并调用视觉模型，请先按下面步骤申请一个免费 Key 填入，即可使用。</p>
+            <ol>
+              <li>点下方「去申请免费 Key」，用手机号注册硅基流动。</li>
+              <li>注册后（如需实名）领免费额度 → 进「API 密钥」页 →「新建 API 密钥」。</li>
+              <li>复制那段 <b>sk-</b> 开头的字符串。</li>
+              <li>回到本页，粘贴到下方「API Key」框，自动保存、立即生效。</li>
+            </ol>
+            <a class="btn green small" href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noopener">去申请免费 Key ↗</a>
+          </div>
+          <div class="field">
+            <label for="recApiKey">API Key（仅存本机浏览器）</label>
+            <input id="recApiKey" type="password" placeholder="sk-...（粘贴上一步复制的 Key）" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="recModel">识别模型（可下拉选择，也可手动填写）</label>
+            <input id="recModel" type="text" list="recModelList" placeholder="Qwen/Qwen3-VL-32B-Instruct" autocomplete="off">
+            <datalist id="recModelList">
+              <option value="Qwen/Qwen3-VL-32B-Instruct">Qwen3-VL-32B（推荐 · 更准）</option>
+              <option value="Qwen/Qwen3-VL-8B-Instruct">Qwen3-VL-8B（快 · 省）</option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="recBaseURL">接口地址（OpenAI 兼容端点）</label>
+            <input id="recBaseURL" type="text" value="https://api.siliconflow.cn/v1">
+          </div>
+          <p class="field-hint">识别需联网并消耗 API 额度（新用户有免费额度）；Key 仅保存在本机浏览器，不写入源码、不上传他处。</p>
+        </div>
+
+        <input id="recFile" type="file" accept="image/*" capture="environment" hidden>
+
+        <div class="rec-preview" id="recPreview">
+          <p class="rec-empty" id="recEmpty">拍照或选择一张植物照片<br><span>建议：枝叶或花 / 果特写，含叶片形态与生境背景</span></p>
+        </div>
+        <div class="rec-actions">
+          <button class="btn green" id="btnRecCapture" type="button">拍照 / 选图</button>
+          <button class="btn" id="btnRecognize" type="button">开始识别</button>
+        </div>
+        <p class="rec-hint" id="recReady" aria-live="polite"></p>
+        <p class="rec-status" id="recStatus" role="status"></p>
+
+        <div class="rec-result" id="recResult" hidden></div>
+      </div>
+
+      <div class="form-error" id="formError" role="alert"></div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pRecordType">记录类型</label>
+          <select id="pRecordType">
+            <option>单株记录</option><option>样方记录</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pLifeForm">生活型</label>
+          <select id="pLifeForm">
+            <option value="">— 请选择 —</option>
+            <option>乔木</option><option>灌木</option><option>地被</option>
+            <option>藤本</option><option>水生</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pNameCn">中文名<span class="req"> *</span></label>
+          <input id="pNameCn" type="text" placeholder="如：凤凰木">
+        </div>
+        <div class="field">
+          <label for="pLatin">拉丁学名</label>
+          <input id="pLatin" type="text" placeholder="如：Delonix regia">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pFamily">科</label>
+          <input id="pFamily" type="text" placeholder="如：豆科（苏木科）">
+        </div>
+        <div class="field">
+          <label for="pGenus">属</label>
+          <input id="pGenus" type="text" placeholder="如：凤凰木属">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="pHeight">株高（m）</label>
+          <input id="pHeight" type="text" inputmode="decimal" placeholder="如：8.5">
+        </div>
+        <div class="field">
+          <label for="pCrown">冠幅（m）</label>
+          <input id="pCrown" type="text" inputmode="decimal" placeholder="如：6.0">
+        </div>
+        <div class="field">
+          <label for="pDbh">胸径 / 地径（cm）</label>
+          <input id="pDbh" type="text" inputmode="decimal" placeholder="乔木胸径，灌木地径">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="pCount">数量（株）</label>
+          <input id="pCount" type="number" min="1" value="1">
+        </div>
+        <div class="field">
+          <label for="pVigor">长势</label>
+          <select id="pVigor">
+            <option value="">— 请选择 —</option>
+            <option>优</option><option>良</option><option>中</option><option>差</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pPlanting">种植方式</label>
+          <select id="pPlanting">
+            <option value="">— 请选择 —</option>
+            <option>自然生长</option><option>人工栽植</option>
+            <option>容器栽培</option><option>移栽</option><option>不详</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pPhenology">物候（花期 / 果期）</label>
+          <input id="pPhenology" type="text" placeholder="如：花期 5~7 月，果期 9~11 月">
+        </div>
+        <div class="field">
+          <label for="pNative">乡土 / 外来</label>
+          <select id="pNative">
+            <option value="">— 请选择 —</option>
+            <option>乡土</option><option>外来</option><option>不详</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pInvasive">是否入侵物种</label>
+          <select id="pInvasive">
+            <option>否</option><option>是</option><option>待确认</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pNote">备注</label>
+          <input id="pNote" type="text" placeholder="群落位置、特殊形态、病虫害等">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnAdd" type="button">＋ 添加该条植物</button>
+        <button class="btn ghost" id="btnResetForm" type="button">清空录入卡</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 快速参考库 -->
+  <section class="s-03 reveal">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-no">03</span>
+        <h2 class="card-title">快速参考库</h2>
+        <span class="card-note">岭南 · 惠州常用</span>
+      </div>
+      <div class="ref-select-wrap field">
+        <select class="ref-select" id="refSelect" aria-label="选择参考植物"></select>
+      </div>
+      <div class="ref-detail" id="refDetail">
+        <p class="ref-empty">请在上方选择一种植物，查看科属、拉丁名与物候参考信息。</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn green" id="btnRefAdd" type="button">＋ 一键录入该种</button>
+        <button class="btn ghost" id="btnRefFill" type="button">仅填入录入卡</button>
+      </div>
+      <p class="field-hint">参考数据仅供课程学习与拉丁名核对，请以《中国植物志》/ 当地权威植物名录为准。</p>
+    </div>
+  </section>
+
+  <!-- ④ 植物名录汇总（右栏 · 粘性） -->
+  <section class="s-04 reveal">
+    <div class="card sticky-card">
+      <div class="card-head">
+        <span class="card-no">04</span>
+        <h2 class="card-title">植物名录汇总</h2>
+        <span class="card-note">实时预览</span>
+      </div>
+
+      <div class="sum-meta" id="sumMeta">尚未录入植物。</div>
+
+      <div class="sum-stats">
+        <div><div class="n" id="statSpecies">0</div><div class="t">记录条数</div></div>
+        <div><div class="n" id="statCount">0</div><div class="t">合计株数</div></div>
+        <div><div class="n" id="statNative">0</div><div class="t">乡土种</div></div>
+      </div>
+
+      <!-- 统计概览：生活型 / 乡土性 / 优势种，随录入实时更新 -->
+      <div class="stat-block" id="statCharts">
+        <p class="ref-empty">录入植物后，此处自动生成生活型 / 乡土性 / 优势种统计图。</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>#</th><th>中文名</th><th>拉丁学名</th><th>生活型</th>
+              <th>数量</th><th>株高</th><th>冠幅</th><th>胸/地径</th>
+              <th>长势</th><th>乡土</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="sumBody">
+            <tr><td colspan="11"><div class="empty">暂无录入植物，请在左侧添加。</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnExport" type="button" disabled>导出 CSV</button>
+        <button class="btn ghost" id="btnCopy" type="button" disabled>复制名录</button>
+        <button class="btn ghost" id="btnExportJson" type="button">导出备份</button>
+        <button class="btn ghost" id="btnImportJson" type="button">导入备份</button>
+        <button class="btn ghost" id="btnExportGeoJSON" type="button" disabled>导出 GeoJSON</button>
+        <button class="btn green" id="btnSave" type="button">保存记录</button>
+        <button class="btn danger" id="btnNew" type="button">新建调研</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="field-hint">CSV 含 BOM 头，可直接粘贴进 Excel / CAD 附表 / 报告附录；「导出备份」生成 JSON 文件可跨设备迁移；「导出 GeoJSON」把样方点位转为 WGS84 坐标，可导入 QGIS / ArcGIS；数据自动存于浏览器本地缓存，刷新不丢失。</p>
+    </div>
+  </section>
+
+  <!-- ⑤ 规范拍照指引 -->
+  <section class="s-05 reveal">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-no">05</span>
+        <h2 class="card-title">规范拍照指引</h2>
+        <span class="card-note">配合 AI 识别</span>
+      </div>
+      <ol class="ol-guide">
+        <li><b>全株</b>：拍清树形 / 株型与整体轮廓，须含周边生境背景。</li>
+        <li><b>枝叶</b>：拍叶序（对生 / 互生 / 轮生）、叶形、叶缘、叶脉，近距清晰。</li>
+        <li><b>花 / 果</b>：拍花冠、花序、果序特写，宜带手掌或参照物作比例。</li>
+        <li><b>树皮 / 茎干</b>：拍树干纹理、气生根、皮孔等鉴别特征。</li>
+        <li><b>标注点位</b>：照片重命名或另记编号，与样方编号、植株序号一一对应。</li>
+        <li><b>光线</b>：顺光为主，避免逆光过曝；对焦点落在识别特征上。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ⑥ 调研规范提示栏 -->
+  <section class="s-06 reveal">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-no">06</span>
+        <h2 class="card-title">调研规范提示栏</h2>
+        <span class="card-note">课程作业要求</span>
+      </div>
+      <div class="norm">
+        样方调查基本要点：
+        <ul>
+          <li>样方尺度因类型而异：乔木样方宜 10m×10m 及以上，灌木 5m×5m，地被 / 草本 1m×1m。</li>
+          <li>记录<span class="keyterm">群落结构</span>：按乔木层、灌木层、草本层分层描述。</li>
+          <li>区分<span class="keyterm">优势种</span>（数量多 / 盖度大 / 显著度高）与<span class="keyterm">伴生种</span>（数量较少、偶见）。</li>
+          <li>株高、冠幅、胸径、盖度等尽量现场实测，并注明测量方法与估测误差。</li>
+          <li>外来入侵物种（如薇甘菊、凤眼蓝等）须单独标注，供课程讨论。</li>
+          <li>每张照片与样方记录编号对应，便于后期整理为调研报告附录。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="site-footer">
+  <span class="f-brand">岭南园林植物调研小助手</span>
+  <span>仅供课程实践使用</span>
+  <span>HTML + CSS + 原生 JS · 录入离线 · 识别联网</span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   岭南园林植物调研小助手 —— 脚本
+   原生 JavaScript，零外部依赖（离线可跑，故不引任何 CDN 字体 / 库）
+   数据流：表单 → state → localStorage（自动保存） + 实时汇总表 + 统计图表
+   已实现模块：
+     01 调研地块信息（含样方打点：编号 + 经纬度 → 布点示意图 + GeoJSON 导出）
+     02 植物信息录入（含拍照识别，需联网 + API Key）
+     03 快速参考库（61 种岭南·惠州植物文字图鉴）
+     04 植物名录汇总（实时表格 + 生活型/乡土性/优势种统计图 + CSV/JSON/GeoJSON 导出）
+     05 规范拍照指引   06 调研规范提示栏
+   扩展点（后续二次开发）：
+     [扩展] Grasshopper 联动 —— 新增 toGH()，把 state 序列化为 JSON/CSV
+                              供 Grasshopper 读点、生成群落示意图
+     [扩展] 导出 Markdown 报告 —— 参照 buildCSV() 新增 buildMarkdown()，
+                              输出含样方信息 + 名录表格的 .md 文本
+   ============================================================ */
+
+/* ---------- 常量与参考数据 ---------- */
+const STORAGE_KEY = 'plant_survey_assistant_v1';
+
+/* 快速参考库：岭南（惠州为主）常用园林植物（61 种，文字图鉴）。
+   native 取值：乡土 / 外来 / 不详；invasive 取值：否 / 是 / 待确认。
+   morph = 形态识别要点（叶 / 花 / 果 / 株型等可辨识特征），供野外对照。
+   学名与科属以《中国植物志》/ Flora of China 接受名核对，仍建议现场复核。 */
+const PLANT_REF = [
+  /* ── 乔木 ─────────────────────────────────────────── */
+  { name:'凤凰木', latin:'Delonix regia', family:'豆科（苏木科）', genus:'凤凰木属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 5~7 月，果期 9~11 月', morph:'二回羽状复叶，小叶细小；伞形树冠，花鲜红，荚果长而扁平。', note:'原产马达加斯加，岭南常见行道树。' },
+  { name:'小叶榄仁', latin:'Terminalia neotaliala', family:'使君子科', genus:'榄仁属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'秋冬季落叶', morph:'枝条分层平展，叶小倒卵形簇生枝端，冬季转红后落叶。', note:'原产马达加斯加，树形优美。' },
+  { name:'宫粉紫荆', latin:'Bauhinia variegata', family:'豆科（苏木科）', genus:'羊蹄甲属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 3~4 月', morph:'叶先端凹缺似羊蹄，花粉红色，先花后叶或花叶同放。', note:'原产南亚，即洋紫荆。' },
+  { name:'鸡蛋花', latin:'Plumeria rubra', family:'夹竹桃科', genus:'鸡蛋花属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 5~10 月', morph:'枝肉质粗壮，叶簇生枝顶，花白心黄、聚伞花序，全株有乳汁。', note:'原产热带美洲，花清香。' },
+  { name:'大花紫薇', latin:'Lagerstroemia speciosa', family:'千屈菜科', genus:'紫薇属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 6~8 月', morph:'叶大革质，花淡紫至紫红成串，蒴果球形，树皮光滑。', note:'又称大叶紫薇，原产东南亚。' },
+  { name:'木棉', latin:'Bombax ceiba', family:'木棉科（锦葵科）', genus:'木棉属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 3~4 月，果期 5~6 月', morph:'落叶大乔木，树干有圆锥状皮刺，先花后叶，花大红色。', note:'华南乡土，果絮似棉。' },
+  { name:'白兰', latin:'Michelia × alba', family:'木兰科', genus:'含笑属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 5~9 月', morph:'叶薄革质长椭圆，花白色披针形、极香。', note:'原产东南亚，南方栽培，常不结实。' },
+  { name:'红花羊蹄甲', latin:'Bauhinia × blakeana', family:'豆科（苏木科）', genus:'羊蹄甲属', lifeForm:'乔木', native:'不详', invasive:'否', phenology:'花期 11 月~次年 3 月', morph:'叶羊蹄状二裂，花粉红至紫红，常不结实。', note:'栽培杂交种（香港区花），非乡土。' },
+  { name:'黄槐决明', latin:'Senna surattensis', family:'豆科（苏木科）', genus:'决明属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期长，近全年', morph:'偶数羽状复叶，小叶对生，花鲜黄，荚果扁平。', note:'小乔木，原产南亚。' },
+  { name:'鹅掌柴', latin:'Schefflera heptaphylla', family:'五加科', genus:'鹅掌柴属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 11~12 月', morph:'掌状复叶具 6~9 小叶，叶油绿，伞形花序。', note:'又称鸭脚木，华南乡土，耐阴。' },
+  { name:'细叶榕', latin:'Ficus microcarpa', family:'桑科', genus:'榕属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'隐花果', morph:'叶小革质椭圆，气生根发达，隐花果小圆。', note:'又称小叶榕，华南乡土行道树。' },
+  { name:'蒲桃', latin:'Syzygium jambos', family:'桃金娘科', genus:'蒲桃属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 3~4 月', morph:'叶对生长椭圆，花黄绿色、雄蕊多而长，果球形浅黄可食。', note:'华南乡土果树。' },
+  { name:'香樟', latin:'Cinnamomum camphora', family:'樟科', genus:'樟属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 4~5 月', morph:'叶互生、离基三出脉，揉碎有樟脑香，树皮纵裂。', note:'乡土高大常绿，冠大荫浓。' },
+  { name:'阴香', latin:'Cinnamomum burmannii', family:'樟科', genus:'樟属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 3~5 月', morph:'似香樟但叶味似肉桂，树皮较光滑，小枝常带红。', note:'乡土，树皮可代桂皮。' },
+  { name:'秋枫', latin:'Bischofia javanica', family:'大戟科', genus:'秋枫属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 4~5 月', morph:'三出复叶，小叶卵形、锯齿缘，果球形。', note:'乡土速生，耐湿，惠州常用。' },
+  { name:'铁冬青', latin:'Ilex rotunda', family:'冬青科', genus:'冬青属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'果期冬季', morph:'叶革质椭圆，冬季红果密集，树皮灰白。', note:'乡土，冬季红果醒目。' },
+  { name:'木荷', latin:'Schima superba', family:'山茶科', genus:'木荷属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'花期 5~7 月', morph:'叶厚革质，花白色，蒴果木质球形，树皮块状开裂。', note:'乡土防火树种，即荷木。' },
+  { name:'高山榕', latin:'Ficus altissima', family:'桑科', genus:'榕属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'隐花果', morph:'叶大革质广卵形，气生根发达，树冠广阔。', note:'乡土，可独木成林。' },
+  { name:'黄葛树', latin:'Ficus virens', family:'桑科', genus:'榕属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'隐花果', morph:'叶卵状长椭圆，冬季落叶，隐花果生于叶腋。', note:'乡土落叶大乔木，根系发达。' },
+  { name:'芒果', latin:'Mangifera indica', family:'漆树科', genus:'杧果属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 3~4 月', morph:'叶长椭圆披针形全缘，新叶红褐色，核果大。', note:'外来栽培果树，岭南极常见。' },
+  { name:'荔枝', latin:'Litchi chinensis', family:'无患子科', genus:'荔枝属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'果期 6~7 月', morph:'偶数羽状复叶、小叶 2~4 对，果红色带瘤状突起。', note:'华南乡土名果。' },
+  { name:'龙眼', latin:'Dimocarpus longan', family:'无患子科', genus:'龙眼属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'果期 7~8 月', morph:'羽状复叶，果球形黄褐，果肉半透明。', note:'华南乡土果树，即桂圆。' },
+  { name:'美丽异木棉', latin:'Ceiba speciosa', family:'锦葵科', genus:'吉贝属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 9~12 月', morph:'树干下部膨大、带皮刺，花淡紫粉红，秋季盛花。', note:'又称美人树，外来栽培。' },
+  { name:'火焰木', latin:'Spathodea campanulata', family:'紫葳科', genus:'火焰树属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'花期 4~8 月', morph:'一回羽状复叶，花冠橙红喇叭状成簇，果船形。', note:'又称火焰树，外来栽培。' },
+  { name:'大王椰子', latin:'Roystonea regia', family:'棕榈科', genus:'王棕属', lifeForm:'乔木', native:'外来', invasive:'否', phenology:'观姿为主', morph:'单干直立，羽状叶，树干中部常膨大。', note:'外来棕榈，常列植作行道树。' },
+  { name:'蒲葵', latin:'Livistona chinensis', family:'棕榈科', genus:'蒲葵属', lifeForm:'乔木', native:'乡土', invasive:'否', phenology:'观姿为主', morph:'掌状深裂叶，叶柄有刺，老叶垂挂。', note:'乡土棕榈，叶可制扇。' },
+
+  /* ── 灌木 ─────────────────────────────────────────── */
+  { name:'琴叶珊瑚', latin:'Jatropha integerrima', family:'大戟科', genus:'麻风树属', lifeForm:'灌木', native:'外来', invasive:'否', phenology:'花期近全年', morph:'叶形似琴（提琴状深裂），花红色，折断有乳汁。', note:'原产西印度群岛，花期长。' },
+  { name:'勒杜鹃', latin:'Bougainvillea spectabilis', family:'紫茉莉科', genus:'叶子花属', lifeForm:'灌木', native:'外来', invasive:'否', phenology:'冬春盛花', morph:'藤状灌木有刺，彩色"花瓣"实为苞片（紫/红/粉），小枝下垂。', note:'即三角梅，原产南美。' },
+  { name:'龙船花', latin:'Ixora chinensis', family:'茜草科', genus:'龙船花属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期 5~11 月', morph:'叶对生，聚伞花序顶生成球，花红/橙/黄。', note:'华南乡土，花期长。' },
+  { name:'灰莉', latin:'Fagraea ceilanica', family:'马钱科', genus:'灰莉属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期 5~8 月', morph:'叶对生倒卵形、厚革质，花喇叭状白色，果橙黄。', note:'华南乡土，常作绿篱/桩景。' },
+  { name:'红花檵木', latin:'Loropetalum chinense var. rubrum', family:'金缕梅科', genus:'檵木属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期 4~5 月', morph:'叶紫红、卵形，花瓣 4 条线形紫红，春季盛花。', note:'乡土檵木的红花栽培变种。' },
+  { name:'九里香', latin:'Murraya paniculata', family:'芸香科', genus:'九里香属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期 4~8 月', morph:'奇数羽状复叶、小叶互生，花白浓香，果红。', note:'华南乡土，以花香著称。' },
+  { name:'金叶假连翘', latin:'Duranta erecta', family:'马鞭草科', genus:'假连翘属', lifeForm:'灌木', native:'外来', invasive:'否', phenology:'观叶为主', morph:'叶金黄，小枝下垂，花淡紫，果橙黄成串。', note:'外来栽培品种，常作绿篱。' },
+  { name:'朱槿', latin:'Hibiscus rosa-sinensis', family:'锦葵科', genus:'木槿属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期近全年', morph:'叶卵形有锯齿，花大单生、具长花柱，色红/黄/粉。', note:'即扶桑，华南极常见。' },
+  { name:'夹竹桃', latin:'Nerium oleander', family:'夹竹桃科', genus:'夹竹桃属', lifeForm:'灌木', native:'外来', invasive:'否', phenology:'花期 6~10 月', morph:'叶 3 枚轮生、狭披针形，花漏斗状红/白，全株有毒。', note:'外来，抗污染力强。' },
+  { name:'山茶', latin:'Camellia japonica', family:'山茶科', genus:'山茶属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期 1~4 月', morph:'叶厚革质有光泽，花大、多重瓣，冬春开花。', note:'传统名花，喜半阴。' },
+  { name:'米仔兰', latin:'Aglaia odorata', family:'楝科', genus:'米仔兰属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期夏秋', morph:'羽状复叶、小叶 3~5，花小黄色珠状、浓香。', note:'即米兰，华南乡土栽培。' },
+  { name:'海桐', latin:'Pittosporum tobira', family:'海桐花科', genus:'海桐属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'花期 4~6 月', morph:'叶倒卵形厚革质、常轮生状，花白芳香，果橙红裂开。', note:'乡土，耐海风，常作绿篱。' },
+  { name:'马缨丹', latin:'Lantana camara', family:'马鞭草科', genus:'马缨丹属', lifeForm:'灌木', native:'外来', invasive:'是', phenology:'花期近全年', morph:'叶对生、粗糙有臭味，头状花序多色（黄/红/紫）。', note:'外来入侵种，华南荒坡常见，调研需重点标注。' },
+  { name:'红背桂', latin:'Excoecaria cochinchinensis', family:'大戟科', genus:'海漆属', lifeForm:'灌木', native:'乡土', invasive:'否', phenology:'观叶为主', morph:'叶对生，叶面绿、叶背紫红。', note:'乡土色叶小灌木。' },
+  { name:'巴西野牡丹', latin:'Tibouchina semidecandra', family:'野牡丹科', genus:'蒂牡花属', lifeForm:'灌木', native:'外来', invasive:'否', phenology:'花期 5~9 月', morph:'叶对生、被糙毛，花大紫蓝色，雄蕊长。', note:'外来栽培，花色亮眼。' },
+
+  /* ── 地被与草本 ───────────────────────────────────── */
+  { name:'细叶芒', latin:'Miscanthus sinensis', family:'禾本科', genus:'芒属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'花期 8~10 月', morph:'丛生禾草，叶狭长，秋抽羽状花序。', note:'乡土观赏草。' },
+  { name:'春羽', latin:'Philodendron bipinnatifidum', family:'天南星科', genus:'喜林芋属', lifeForm:'地被', native:'外来', invasive:'否', phenology:'观叶为主', morph:'叶大、羽状深裂，叶柄长，茎生气根。', note:'原产南美，耐阴观叶。' },
+  { name:'沿阶草', latin:'Ophiopogon bodinieri', family:'天门冬科', genus:'沿阶草属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'花果期夏秋', morph:'叶线形丛生，花淡紫白，浆果蓝黑。', note:'乡土常绿地被，耐阴。' },
+  { name:'肾蕨', latin:'Nephrolepis cordifolia', family:'肾蕨科', genus:'肾蕨属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'蕨类，观叶', morph:'一回羽状复叶，小叶肾形，具走茎与块茎。', note:'乡土常见蕨类地被。' },
+  { name:'花叶艳山姜', latin:'Alpinia zerumbet', family:'姜科', genus:'山姜属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'花期 6~8 月', morph:'叶大披针形、有黄绿斑纹，花下垂成串。', note:'乡土艳山姜的斑叶栽培变种。' },
+  { name:'麦冬', latin:'Ophiopogon japonicus', family:'天门冬科', genus:'沿阶草属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'花果期夏秋', morph:'似沿阶草、叶更细软，具块根（即中药麦冬）。', note:'乡土耐阴地被。' },
+  { name:'大叶油草', latin:'Axonopus compressus', family:'禾本科', genus:'地毯草属', lifeForm:'地被', native:'外来', invasive:'否', phenology:'观叶为主', morph:'匍匐茎发达，叶宽短钝圆，铺地成毯。', note:'即地毯草，外来草坪草。' },
+  { name:'蜘蛛兰', latin:'Hymenocallis littoralis', family:'石蒜科', genus:'水鬼蕉属', lifeForm:'地被', native:'外来', invasive:'否', phenology:'花期 5~8 月', morph:'叶带状，花白色、具杯状副冠，雄蕊长如蛛足。', note:'即水鬼蕉，水边/林下。' },
+  { name:'蜘蛛抱蛋', latin:'Aspidistra elatior', family:'天门冬科', genus:'蜘蛛抱蛋属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'观叶为主', morph:'叶大长椭圆、单生，花贴近地面褐紫色。', note:'即一叶兰，极耐阴。' },
+  { name:'文殊兰', latin:'Crinum asiaticum', family:'石蒜科', genus:'文殊兰属', lifeForm:'地被', native:'乡土', invasive:'否', phenology:'花期 6~9 月', morph:'叶宽带状基生，花白色伞形、花被线形。', note:'乡土鳞茎草本。' },
+  { name:'龟背竹', latin:'Monstera deliciosa', family:'天南星科', genus:'龟背竹属', lifeForm:'地被', native:'外来', invasive:'否', phenology:'观叶为主', morph:'叶大心形、有孔洞与羽裂，茎生气根。', note:'原产中南美，室内/林下观叶。' },
+
+  /* ── 藤本 ─────────────────────────────────────────── */
+  { name:'炮仗花', latin:'Pyrostegia venusta', family:'紫葳科', genus:'炮仗藤属', lifeForm:'藤本', native:'外来', invasive:'否', phenology:'花期 1~6 月', morph:'木质藤本，三出复叶有卷须，花橙红筒状成串如鞭炮。', note:'外来，冬春盛花。' },
+  { name:'使君子', latin:'Combretum indicum', family:'使君子科', genus:'风车子属', lifeForm:'藤本', native:'乡土', invasive:'否', phenology:'花期 5~9 月', morph:'藤本，叶对生，花初白后转红，果具五棱。', note:'乡土，花果共赏。' },
+  { name:'紫藤', latin:'Wisteria sinensis', family:'豆科', genus:'紫藤属', lifeForm:'藤本', native:'乡土', invasive:'否', phenology:'花期 4~5 月', morph:'落叶藤本，奇数羽状复叶，总状花序紫色下垂。', note:'乡土，适棚架。' },
+  { name:'金银花', latin:'Lonicera japonica', family:'忍冬科', genus:'忍冬属', lifeForm:'藤本', native:'乡土', invasive:'否', phenology:'花期 4~6 月', morph:'缠绕藤本，叶对生，花初白后转黄、芳香。', note:'即忍冬，乡土药用。' },
+  { name:'爬山虎', latin:'Parthenocissus tricuspidata', family:'葡萄科', genus:'地锦属', lifeForm:'藤本', native:'乡土', invasive:'否', phenology:'观叶为主', morph:'攀援藤本，卷须顶端有吸盘，掌状 3 裂叶，秋变红。', note:'即爬墙虎，墙面绿化。' },
+
+  /* ── 水生 ─────────────────────────────────────────── */
+  { name:'荷花', latin:'Nelumbo nucifera', family:'莲科', genus:'莲属', lifeForm:'水生', native:'乡土', invasive:'否', phenology:'花期 6~9 月', morph:'挺水，叶盾状圆大，花大色艳，具莲蓬。', note:'即莲，根茎为藕。' },
+  { name:'睡莲', latin:'Nymphaea tetragona', family:'睡莲科', genus:'睡莲属', lifeForm:'水生', native:'乡土', invasive:'否', phenology:'花期 5~9 月', morph:'浮水，叶心状卵形、基部有缺口，花浮水面。', note:'乡土水景植物。' },
+  { name:'再力花', latin:'Thalia dealbata', family:'竹芋科', genus:'再力花属', lifeForm:'水生', native:'外来', invasive:'否', phenology:'花期 6~9 月', morph:'挺水，叶大长椭圆，花紫色成串生于花茎顶。', note:'外来湿地水景植物。' },
+  { name:'风车草', latin:'Cyperus involucratus', family:'莎草科', genus:'莎草属', lifeForm:'水生', native:'外来', invasive:'否', phenology:'观姿为主', morph:'茎三棱，顶端伞状叶如风车。', note:'即旱伞草，水边栽培。' }
+];
+
+/* 生活型 / 乡土属性 → 徽标样式类 */
+const LF_BADGE  = { '乔木':'tree','灌木':'shrub','地被':'ground','藤本':'vine','水生':'aqua' };
+const NAT_BADGE = { '乡土':'native','外来':'exotic','不详':'unknown' };
+
+/* ---------- 状态 ---------- */
+const emptySurvey = () => ({
+  plotName:'', location:'', date:'', surveyor:'', quadrat:'',
+  habitat:'', light:'', soil:'', disturb:''
+});
+let state = { survey:emptySurvey(), plants:[], quadrats:[] };
+
+/* ---------- 工具 ---------- */
+const $ = (id) => document.getElementById(id);
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* 本地缓存：隐私模式 / 配额不足 / 数据损坏时静默降级 */
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.plants) && s.survey){
+        state = { survey:Object.assign(emptySurvey(), s.survey), plants:s.plants, quadrats:Array.isArray(s.quadrats) ? s.quadrats : [] };
+        return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
+
+/* ---------- 调研表单 ↔ state ---------- */
+const SURVEY_FIELDS = [
+  ['sPlotName','plotName'], ['sLocation','location'], ['sDate','date'],
+  ['sSurveyor','surveyor'], ['sQuadrat','quadrat'],   ['sHabitat','habitat'],
+  ['sLight','light'],       ['sSoil','soil'],         ['sDisturb','disturb']
+];
+function applySurveyToForm(){
+  SURVEY_FIELDS.forEach(([id,key]) => { $(id).value = state.survey[key] || ''; });
+}
+function collectSurvey(){
+  const o = {};
+  SURVEY_FIELDS.forEach(([id,key]) => { o[key] = $(id).value.trim(); });
+  return o;
+}
+function todayStr(){
+  const d = new Date();
+  const p = (n) => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+
+/* ---------- 样方打点（经纬度定位 + 布点示意） ---------- */
+function isNumStr(v){ return v !== '' && isFinite(parseFloat(v)); }
+function countCoordQuadrats(){
+  return state.quadrats.filter(q => isNumStr(q.lng) && isNumStr(q.lat)).length;
+}
+function syncGeoBtn(){
+  $('btnExportGeoJSON').disabled = (countCoordQuadrats() === 0);
+}
+function addQuadrat(){
+  const code = $('qCode').value.trim();
+  const lng  = $('qLng').value.trim();
+  const lat  = $('qLat').value.trim();
+  const note = $('qNote').value.trim();
+  if(!code){ toast('请填写样方编号'); $('qCode').focus(); return; }
+  if(lng && !isNumStr(lng)){ toast('经度格式有误，请填数字（如 114.4100）'); $('qLng').focus(); return; }
+  if(lat && !isNumStr(lat)){ toast('纬度格式有误，请填数字（如 23.1100）'); $('qLat').focus(); return; }
+  state.quadrats.push({ id:Date.now()+'_'+Math.random().toString(36).slice(2,7), code:code, lng:lng, lat:lat, note:note });
+  saveState();
+  $('qCode').value=''; $('qLng').value=''; $('qLat').value=''; $('qNote').value='';
+  renderQuadList(); renderQuadPlot(); syncGeoBtn();
+  toast('已添加样方：' + code);
+}
+function deleteQuadrat(id){
+  state.quadrats = state.quadrats.filter(q => q.id !== id);
+  saveState();
+  renderQuadList(); renderQuadPlot(); syncGeoBtn();
+  toast('已删除样方');
+}
+function clearQuadrats(){
+  if(state.quadrats.length === 0){ toast('暂无样方'); return; }
+  if(!window.confirm('确定清空全部样方？此操作不可撤销。')) return;
+  state.quadrats = [];
+  saveState();
+  renderQuadList(); renderQuadPlot(); syncGeoBtn();
+  toast('已清空样方');
+}
+function renderQuadList(){
+  const box = $('quadList');
+  if(state.quadrats.length === 0){
+    box.innerHTML = '<p class="ref-empty">尚未添加样方，填入编号与经纬度后点「添加样方」。</p>';
+    return;
+  }
+  box.innerHTML = state.quadrats.map(q => {
+    const pos = (q.lng && q.lat) ? '(' + esc(q.lng) + ', ' + esc(q.lat) + ')' : '（未填坐标）';
+    return '<div class="quad-item">' +
+      '<span class="q-code">' + esc(q.code) + '</span>' +
+      '<span class="q-pos">' + esc(pos) + '</span>' +
+      (q.note ? '<span class="q-note">' + esc(q.note) + '</span>' : '') +
+      '<button class="btn danger small" data-qdel="' + q.id + '" type="button">删除</button>' +
+    '</div>';
+  }).join('');
+}
+/* 用内联 SVG 把样方经纬度归一化到平面，画出布点示意（零外链、可离线） */
+function renderQuadPlot(){
+  const box = $('quadPlot');
+  const pts = state.quadrats.filter(q => isNumStr(q.lng) && isNumStr(q.lat));
+  if(pts.length === 0){
+    box.innerHTML = '<p class="quad-empty">录入带经纬度的样方后，此处自动生成布点示意图。</p>';
+    return;
+  }
+  const W = 320, H = 210, P = 38;
+  const xs = pts.map(q => parseFloat(q.lng));
+  const ys = pts.map(q => parseFloat(q.lat));
+  let minX = Math.min.apply(null,xs), maxX = Math.max.apply(null,xs);
+  let minY = Math.min.apply(null,ys), maxY = Math.max.apply(null,ys);
+  const padX = Math.max((maxX-minX)*0.25, 0.0005);
+  const padY = Math.max((maxY-minY)*0.25, 0.0005);
+  minX -= padX; maxX += padX; minY -= padY; maxY += padY;
+  const X = x => P + (x-minX)/(maxX-minX)*(W-2*P);
+  const Y = y => H - P - (y-minY)/(maxY-minY)*(H-2*P);
+
+  let s = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fbfaf7"/>';
+  for(let i=1;i<=3;i++){
+    const gx = P + (W-2*P)*i/4, gy = P + (H-2*P)*i/4;
+    s += '<line x1="'+gx.toFixed(1)+'" y1="'+P+'" x2="'+gx.toFixed(1)+'" y2="'+(H-P)+'" stroke="#e6e9e4" stroke-width="1"/>';
+    s += '<line x1="'+P+'" y1="'+gy.toFixed(1)+'" x2="'+(W-P)+'" y2="'+gy.toFixed(1)+'" stroke="#e6e9e4" stroke-width="1"/>';
+  }
+  s += '<rect x="'+P+'" y="'+P+'" width="'+(W-2*P)+'" height="'+(H-2*P)+'" fill="none" stroke="#c3cdd3" stroke-width="1"/>';
+  pts.forEach((q,i) => {
+    const cx = X(parseFloat(q.lng)), cy = Y(parseFloat(q.lat));
+    s += '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="5" fill="#3a7ca5" stroke="#fff" stroke-width="1.5"/>';
+    s += '<text x="'+(cx+8).toFixed(1)+'" y="'+(cy-6).toFixed(1)+'" font-size="11" fill="#2b5c7a" font-weight="600">'+esc(q.code||('样方'+(i+1)))+'</text>';
+  });
+  s += '<text x="'+P+'" y="'+(H-P+15)+'" font-size="9" fill="#556770">经度 '+minX.toFixed(5)+' ~ '+maxX.toFixed(5)+'　纬度 '+minY.toFixed(5)+' ~ '+maxY.toFixed(5)+'</text>';
+  box.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="样方布点示意图">'+s+'</svg>';
+}
+
+/* ---------- 植物录入卡 ---------- */
+const PLANT_INPUTS  = ['pNameCn','pLatin','pFamily','pGenus','pHeight','pCrown','pDbh','pPhenology','pNote'];
+const PLANT_SELECTS = ['pRecordType','pLifeForm','pVigor','pPlanting','pNative','pInvasive'];
+
+function collectPlantForm(){
+  return {
+    recordType:$('pRecordType').value,
+    nameCn:    $('pNameCn').value.trim(),
+    latin:     $('pLatin').value.trim(),
+    family:    $('pFamily').value.trim(),
+    genus:     $('pGenus').value.trim(),
+    lifeForm:  $('pLifeForm').value,
+    height:    $('pHeight').value.trim(),
+    crown:     $('pCrown').value.trim(),
+    dbh:       $('pDbh').value.trim(),
+    count:     parseInt($('pCount').value, 10) || 1,
+    vigor:     $('pVigor').value,
+    phenology: $('pPhenology').value.trim(),
+    planting:  $('pPlanting').value,
+    native:    $('pNative').value,
+    invasive:  $('pInvasive').value,
+    note:      $('pNote').value.trim()
+  };
+}
+function clearPlantForm(){
+  PLANT_INPUTS.forEach(id => { $(id).value = ''; });
+  PLANT_SELECTS.forEach(id => { $(id).selectedIndex = 0; });
+  $('pCount').value = '1';
+  clearFormError();
+}
+
+/* 错误态：中文名与拉丁名至少填其一 */
+function showFormError(msg){
+  const box = $('formError');
+  box.textContent = msg;
+  box.classList.add('show');
+  $('pNameCn').classList.add('is-err');
+  $('pLatin').classList.add('is-err');
+}
+function clearFormError(){
+  const box = $('formError');
+  box.classList.remove('show');
+  box.textContent = '';
+  $('pNameCn').classList.remove('is-err');
+  $('pLatin').classList.remove('is-err');
+}
+
+/* 新增一条植物记录 */
+function addPlant(silent){
+  const p = collectPlantForm();
+  if(!p.nameCn && !p.latin){
+    showFormError('请至少填写「中文名」或「拉丁学名」，否则该条记录无法进入名录。');
+    $('pNameCn').focus();
+    return false;
+  }
+  clearFormError();
+  p.id = Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  state.plants.push(p);
+  saveState();
+  renderSummary();
+  clearPlantForm();
+  if(!silent) toast('已添加：' + (p.nameCn || p.latin));
+  return true;
+}
+
+function deletePlant(id){
+  if(!window.confirm('确定删除该条植物记录？')) return;
+  state.plants = state.plants.filter(p => p.id !== id);
+  saveState();
+  renderSummary();
+  toast('已删除该条记录');
+}
+
+/* ---------- 实时汇总表 ---------- */
+function esc(v){
+  return v == null ? '' : String(v).replace(/[&<>"]/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function renderSummary(){
+  const tbody = $('sumBody');
+  const meta  = $('sumMeta');
+  const n = state.plants.length;
+
+  // 按钮可用态（禁用态）
+  $('btnExport').disabled     = (n === 0);
+  $('btnCopy').disabled       = (n === 0);
+  $('btnExportJson').disabled = (n === 0);
+  syncGeoBtn();
+
+  if(n === 0){
+    tbody.innerHTML = '<tr><td colspan="11"><div class="empty">暂无录入植物，请在左侧添加。</div></td></tr>';
+    meta.textContent = '尚未录入植物。';
+    $('statSpecies').textContent = '0';
+    $('statCount').textContent   = '0';
+    $('statNative').textContent  = '0';
+    renderStats();
+    return;
+  }
+
+  const s = state.survey;
+  const total   = state.plants.reduce((a,p) => a + (parseInt(p.count,10) || 0), 0);
+  const nativeN = state.plants.filter(p => p.native === '乡土').length;
+  $('statSpecies').textContent = n;
+  $('statCount').textContent   = total;
+  $('statNative').textContent  = nativeN;
+
+  const bits = [];
+  if(s.plotName) bits.push('<b>' + esc(s.plotName) + '</b>');
+  if(s.date)     bits.push('日期 ' + esc(s.date));
+  if(s.surveyor) bits.push('调研人 ' + esc(s.surveyor));
+  if(s.quadrat)  bits.push('样方 ' + esc(s.quadrat));
+  if(s.habitat)  bits.push(esc(s.habitat));
+  if(s.light)    bits.push(esc(s.light));
+  if(s.soil)     bits.push(esc(s.soil));
+  if(s.disturb)  bits.push('干扰 ' + esc(s.disturb));
+  meta.innerHTML = bits.length ? bits.join(' · ') : '未填写地块信息';
+
+  tbody.innerHTML = state.plants.map((p,i) => {
+    const lf = LF_BADGE[p.lifeForm] || '';
+    const nb = NAT_BADGE[p.native]  || '';
+    return '<tr>' +
+      '<td class="num">' + (i+1) + '</td>' +
+      '<td class="cn">' + esc(p.nameCn || '—') + '</td>' +
+      '<td class="latin">' + esc(p.latin || '—') + '</td>' +
+      '<td>' + (lf ? '<span class="badge ' + lf + '">' + esc(p.lifeForm) + '</span>' : '—') + '</td>' +
+      '<td class="num">' + esc(p.count)  + '</td>' +
+      '<td class="num">' + esc(p.height) + '</td>' +
+      '<td class="num">' + esc(p.crown)  + '</td>' +
+      '<td class="num">' + esc(p.dbh)    + '</td>' +
+      '<td>' + esc(p.vigor) +
+        (p.invasive === '是' ? ' <span class="badge invasive">入侵</span>' : '') + '</td>' +
+      '<td>' + (nb ? '<span class="badge ' + nb + '">' + esc(p.native) + '</span>' : '—') + '</td>' +
+      '<td><button class="btn danger small" data-del="' + p.id + '" type="button">删除</button></td>' +
+    '</tr>';
+  }).join('');
+
+  renderStats();
+}
+
+/* ---------- 统计概览（生活型 / 乡土性 / 优势种） ---------- */
+function barGroup(title, items, unit){
+  const max = Math.max.apply(null, [1].concat(items.map(i => i.value)));
+  const rows = items.map(it => {
+    const pct = Math.round(it.value / max * 100);
+    return '<div class="bar-row">' +
+      '<span class="bar-label">' + esc(it.label) + '</span>' +
+      '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%;background:' + it.color + '"></span></span>' +
+      '<span class="bar-val">' + it.value + (unit || '') + '</span>' +
+    '</div>';
+  }).join('');
+  return '<div class="chart-group">' +
+    '<div class="chart-title">' + title + '</div>' +
+    (rows || '<p class="ref-empty">暂无数据</p>') +
+  '</div>';
+}
+function renderStats(){
+  const wrap = $('statCharts');
+  const n = state.plants.length;
+  if(n === 0){
+    wrap.innerHTML = '<p class="ref-empty">录入植物后，此处自动生成生活型 / 乡土性 / 优势种统计图。</p>';
+    return;
+  }
+  const num = (p) => parseInt(p.count,10) || 0;
+
+  // 生活型（按株数）
+  const LF = ['乔木','灌木','地被','藤本','水生'];
+  const lfC = {}; LF.forEach(k => lfC[k] = 0);
+  state.plants.forEach(p => { lfC[p.lifeForm] = (lfC[p.lifeForm] || 0) + num(p); });
+  const lfCol = {'乔木':'#4c7043','灌木':'#557f4a','地被':'#3a7ca5','藤本':'#556770','水生':'#2b5c7a'};
+  const lfItems = LF.map(k => ({label:k, value:lfC[k], color:lfCol[k]})).filter(i => i.value > 0);
+
+  // 乡土 / 外来（按物种数）
+  const natC = {'乡土':0,'外来':0,'不详':0};
+  state.plants.forEach(p => { natC[p.native] = (natC[p.native] || 0) + 1; });
+  const natCol = {'乡土':'#4c7043','外来':'#3a7ca5','不详':'#556770'};
+  const natItems = ['乡土','外来','不详'].map(k => ({label:k, value:natC[k], color:natCol[k]})).filter(i => i.value > 0);
+
+  // 优势种 Top5（按株数，同名合并）
+  const agg = {};
+  state.plants.forEach(p => { const k = p.nameCn || p.latin || '未命名'; agg[k] = (agg[k] || 0) + num(p); });
+  const domItems = Object.keys(agg).map(k => ({label:k, value:agg[k], color:'#3a7ca5'}))
+    .sort((a,b) => b.value - a.value).slice(0,5);
+
+  const invN = state.plants.filter(p => p.invasive === '是').length;
+  const nativeSp = natC['乡土'];
+  const ratio = n ? Math.round(nativeSp / n * 100) : 0;
+
+  let html = '<p class="stat-headline">共 ' + n + ' 种记录 · 乡土种 ' + nativeSp + ' 种（' + ratio + '%）· 入侵种 <b>' + invN + '</b> 种</p>';
+  html += barGroup('生活型构成（按株数）', lfItems, ' 株');
+  html += barGroup('乡土 / 外来构成（按物种数）', natItems, ' 种');
+  html += barGroup('优势种 Top 5（按株数）', domItems, ' 株');
+  wrap.innerHTML = html;
+}
+
+/* ---------- CSV 构建（导出 + 复制共用） ---------- */
+function csvCell(v){
+  v = (v == null) ? '' : String(v);
+  if(/[",\r\n]/.test(v)) v = '"' + v.replace(/"/g,'""') + '"';
+  return v;
+}
+function buildCSV(){
+  const head = ['地块名称','区位','调研日期','调研人','样方编号','生境类型','光照条件','土壤湿度','人为干扰程度',
+                '记录类型','中文名','拉丁学名','科','属','生活型','株高(m)','冠幅(m)','胸径地径(cm)','数量',
+                '长势','物候','种植方式','乡土外来','是否入侵','备注'];
+  const s = state.survey;
+  const sv = [s.plotName,s.location,s.date,s.surveyor,s.quadrat,s.habitat,s.light,s.soil,s.disturb];
+  const lines = [head.map(csvCell).join(',')];
+  state.plants.forEach(p => {
+    lines.push(sv.concat([
+      p.recordType,p.nameCn,p.latin,p.family,p.genus,p.lifeForm,p.height,p.crown,p.dbh,
+      p.count,p.vigor,p.phenology,p.planting,p.native,p.invasive,p.note
+    ]).map(csvCell).join(','));
+  });
+  return '\uFEFF' + lines.join('\r\n');   // BOM：让 Excel 正确识别中文
+}
+function exportCSV(){
+  if(state.plants.length === 0) return;
+  const s = state.survey;
+  const blob = new Blob([buildCSV()], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '植物调研_' + (s.plotName || '记录') + '_' + (s.date || '') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('已导出 CSV 文件');
+}
+/* 复制到剪贴板：file:// 下 clipboard API 常不可用，故带 execCommand 降级 */
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly','');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  toast(ok ? '名录 CSV 已复制到剪贴板' : '复制失败，请改用「导出 CSV」下载文件');
+}
+function copyCSV(){
+  if(state.plants.length === 0) return;
+  const text = buildCSV();
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text)
+      .then(() => toast('名录 CSV 已复制到剪贴板'))
+      .catch(() => fallbackCopy(text));
+  }else{
+    fallbackCopy(text);
+  }
+}
+/* 完整备份：把当前调研（地块信息 + 全部植物）导出为 JSON 文件，可跨设备恢复 */
+function exportJSON(){
+  if(state.plants.length === 0){ toast('暂无植物记录可导出'); return; }
+  const payload = {
+    app: '岭南园林植物调研小助手',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    survey: state.survey,
+    plants: state.plants,
+    quadrats: state.quadrats
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '植物调研备份_' + (state.survey.plotName || '记录') + '_' + (state.survey.date || '') + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('已导出 JSON 备份文件');
+}
+/* 导入备份：读取 JSON 文件并恢复调研数据（覆盖当前页面内容，导入前会二次确认） */
+function importJSON(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      const survey = data && data.survey ? data.survey : data;
+      const plants = data && Array.isArray(data.plants) ? data.plants : null;
+      if(!survey || !plants){ throw new Error('文件格式不符'); }
+      if(!confirm('导入将覆盖当前页面的调研数据，是否继续？')) return;
+      state = { survey:Object.assign(emptySurvey(), survey), plants:plants, quadrats:Array.isArray(data.quadrats) ? data.quadrats : [] };
+      saveState();
+      applySurveyToForm();
+      renderSummary();
+      renderQuadList(); renderQuadPlot(); syncGeoBtn();
+      toast('备份已导入，共 ' + plants.length + ' 条植物记录、' + state.quadrats.length + ' 个样方');
+    }catch(e){
+      toast('导入失败：' + (e && e.message ? e.message : '文件无法解析'));
+    }
+  };
+  reader.onerror = () => toast('文件读取失败');
+  reader.readAsText(file, 'utf-8');
+}
+/* 导出 GeoJSON：把带坐标的样方转为 WGS84 点要素，供 QGIS / ArcGIS / 地图平台导入 */
+function buildGeoJSON(){
+  const s = state.survey;
+  const features = state.quadrats
+    .filter(q => isNumStr(q.lng) && isNumStr(q.lat))
+    .map(q => ({
+      type:'Feature',
+      geometry:{ type:'Point', coordinates:[parseFloat(q.lng), parseFloat(q.lat)] },
+      properties:{
+        name: q.code || '样方',
+        note: q.note || '',
+        plantCount: state.plants.length,
+        plotName: s.plotName || '',
+        habitat: s.habitat || '',
+        date: s.date || '',
+        surveyor: s.surveyor || ''
+      }
+    }));
+  return { type:'FeatureCollection', features:features };
+}
+function exportGeoJSON(){
+  if(countCoordQuadrats() === 0){ toast('请先在①「样方打点」里录入带经纬度的样方'); return; }
+  const s = state.survey;
+  const blob = new Blob([JSON.stringify(buildGeoJSON(), null, 2)], { type:'application/geo+json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '样方布设_' + (s.plotName || '记录') + '_' + (s.date || '') + '.geojson';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('已导出 GeoJSON（WGS84，可导入 QGIS / ArcGIS）');
+}
+
+/* ---------- 拍照识别（AI 辅助，需联网 + API Key） ---------- */
+const REC_STORAGE_KEY = 'plant_survey_rec_settings_v1';
+const REC_DEFAULT_MODEL = 'Qwen/Qwen3-VL-32B-Instruct';
+/* 识别需联网 + 调用硅基流动视觉模型，需使用者自行填写 API Key。
+   Key 只保存在本机浏览器 localStorage，不写入源码、不上传他处。 */
+let recSettings = { apiKey:'', baseURL:'https://api.siliconflow.cn/v1', model:REC_DEFAULT_MODEL };
+// 硅基流动 2026 年已陆续停服的旧视觉模型，读到后自动迁移到默认模型
+const REC_LEGACY_MODELS = ['Qwen/Qwen2.5-VL-7B-Instruct','Qwen/Qwen2.5-VL-72B-Instruct','Qwen/Qwen2.5-VL-32B-Instruct','Qwen/Qwen2-VL-7B-Instruct','Qwen/Qwen2-VL-72B-Instruct','Qwen/Qwen3-VL-235B-A22B-Instruct','Qwen/Qwen3-VL-235B-A22B-Thinking'];
+let pendingImage = null;       // 待识别图片的 DataURL（已压缩）
+let pendingRecResult = null;   // 最近一次识别结果
+
+const REC_PROMPT = `你是风景园林植物识别专家，熟悉中国岭南地区（广东惠州为主）的乡土植物与园林植物。请识别照片中的主体植物，并【只输出一个 json 对象】，不要输出任何解释、标点或多余文字。请严格按下面的 json 格式输出（字段名用英文，值用中文）：
+{
+ "nameCn":"中文名（无法定种时给最可能的属或通用名）",
+ "latin":"拉丁学名（不确定则空字符串）",
+ "family":"科",
+ "genus":"属",
+ "lifeForm":"乔木/灌木/地被/藤本/水生 之一",
+ "native":"乡土/外来/不详 之一",
+ "invasive":"否/是/待确认 之一",
+ "phenology":"花期/果期简述，不确定写 不详",
+ "note":"识别依据与形态描述（1~2句，如叶形、花色、株型、是否有气生根等）",
+ "confidence":"高/中/低 之一"
+}`;
+
+function loadRecSettings(){
+  try{
+    const raw = localStorage.getItem(REC_STORAGE_KEY);
+    if(raw) recSettings = Object.assign(recSettings, JSON.parse(raw));
+  }catch(e){}
+  if(REC_LEGACY_MODELS.indexOf(recSettings.model) >= 0) recSettings.model = REC_DEFAULT_MODEL;
+  $('recApiKey').value  = recSettings.apiKey || '';
+  $('recBaseURL').value = recSettings.baseURL;
+  $('recModel').value   = recSettings.model;
+  updateRecognizeBtn();
+}
+function saveRecSettings(){
+  recSettings.apiKey  = $('recApiKey').value.trim();
+  recSettings.baseURL = $('recBaseURL').value.trim() || 'https://api.siliconflow.cn/v1';
+  recSettings.model   = $('recModel').value.trim();
+  try{ localStorage.setItem(REC_STORAGE_KEY, JSON.stringify(recSettings)); }catch(e){}
+  updateRecognizeBtn();
+}
+function updateRecognizeBtn(){
+  // 不再用 disabled 卡死按钮，改为实时提示「还差什么」
+  const hasImg = !!pendingImage;
+  const hasKey = !!(recSettings.apiKey || '').trim();
+  const el = $('recReady');
+  if(!el) return;
+  if(hasImg && hasKey){
+    el.textContent = '✓ 已就绪：照片与 API Key 都齐了，点「开始识别」。';
+    el.className = 'rec-hint ok';
+  }else{
+    const miss = [];
+    if(!hasImg) miss.push('选一张照片');
+    if(!hasKey) miss.push('填 API Key');
+    el.textContent = '还差：' + miss.join('、') + '（Key 在右上「识别设置」里填）。';
+    el.className = 'rec-hint';
+  }
+}
+function setRecSettingsOpen(open){
+  $('recSettings').hidden = !open;
+  $('btnRecSettings').setAttribute('aria-expanded', String(open));
+}
+function setRecStatus(msg, cls){
+  const el = $('recStatus');
+  el.textContent = msg;
+  el.className = 'rec-status' + (cls ? ' ' + cls : '');
+}
+function setSelectVal(id, val){
+  if(!val) return;
+  const el = $(id);
+  for(let i = 0; i < el.options.length; i++){
+    if(el.options[i].value === val){ el.selectedIndex = i; return; }
+  }
+}
+/* 读取并压缩图片：最长边 1200px、JPEG 0.85，兼顾体积与识别精度 */
+function handleImageFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ toast('请选择图片文件（jpg / png）'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 1200;
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const s = Math.min(1, MAX / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      pendingImage = c.toDataURL('image/jpeg', 0.85);
+      pendingRecResult = null;
+      $('recPreview').innerHTML = '<img src="' + pendingImage + '" alt="待识别照片">';
+      $('recResult').hidden = true;
+      setRecStatus('照片已就绪（已自动压缩），点击「开始识别」。', '');
+      updateRecognizeBtn();
+    };
+    img.onerror = () => toast('图片读取失败，请换一张重试');
+    img.src = reader.result;
+  };
+  reader.onerror = () => toast('文件读取失败');
+  reader.readAsDataURL(file);
+}
+/* 从模型返回中稳健提取 JSON 对象 */
+function parseRecResult(content){
+  let s = String(content || '').trim();
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const m = s.match(/\{[\s\S]*\}/);
+  if(m) s = m[0];
+  try{
+    const o = JSON.parse(s);
+    const str  = (x) => (x == null ? '' : String(x).trim());
+    const norm = (x, list) => { const v = str(x); return list.indexOf(v) >= 0 ? v : ''; };
+    return {
+      nameCn: str(o.nameCn) || str(o.name) || '',
+      latin: str(o.latin) || '',
+      family: str(o.family) || '',
+      genus: str(o.genus) || '',
+      lifeForm: norm(o.lifeForm, ['乔木','灌木','地被','藤本','水生']),
+      native: norm(o.native, ['乡土','外来','不详']),
+      invasive: norm(o.invasive, ['否','是','待确认']),
+      phenology: str(o.phenology) || '',
+      note: str(o.note) || '',
+      confidence: norm(o.confidence, ['高','中','低']) || '中'
+    };
+  }catch(e){
+    return { raw: content };
+  }
+}
+function showRecResult(r){
+  const box = $('recResult');
+  if(r.raw){
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="rr-name">识别结果（文本）</div>' +
+      '<p class="ref-empty" style="margin-top:8px">模型未按结构化格式返回，请参考下方文字手动录入：</p>' +
+      '<p class="rec-rawtext">' + esc(r.raw) + '</p>';
+    pendingRecResult = r;
+    return;
+  }
+  const confCls = { '高':'conf-high','中':'conf-mid','低':'conf-low' }[r.confidence] || 'conf-mid';
+  box.hidden = false;
+  box.innerHTML =
+    '<span class="badge ' + confCls + ' rr-conf">置信度 ' + esc(r.confidence) + '</span>' +
+    '<div class="rr-name">' + esc(r.nameCn || '（未识别到中文名）') + '</div>' +
+    '<div class="rr-latin">' + esc(r.latin || '') + '</div>' +
+    '<dl class="rd-grid">' +
+      '<dt>科 · 属</dt><dd>' + esc(r.family || '—') + ' · ' + esc(r.genus || '—') + '</dd>' +
+      '<dt>生活型</dt><dd>' + esc(r.lifeForm || '—') + '</dd>' +
+      '<dt>乡土 / 外来</dt><dd>' + esc(r.native || '—') + '</dd>' +
+      '<dt>是否入侵</dt><dd>' + esc(r.invasive || '—') + '</dd>' +
+      '<dt>物候</dt><dd>' + esc(r.phenology || '—') + '</dd>' +
+      '<dt>识别依据</dt><dd>' + esc(r.note || '—') + '</dd>' +
+    '</dl>' +
+    '<div class="btn-row" style="margin-top:12px">' +
+      '<button class="btn small" id="btnRecFill" type="button">填入录入卡</button>' +
+      '<button class="btn small green" id="btnRecAdd" type="button">直接录入名录</button>' +
+    '</div>';
+  pendingRecResult = r;
+}
+async function recognizePlant(){
+  if(!pendingImage){
+    setRecStatus('还没有照片：先点「拍照 / 选图」选一张再识别。', 'err');
+    toast('请先拍照或选择图片');
+    return;
+  }
+  if(!(recSettings.apiKey || '').trim()){
+    setRecSettingsOpen(true);
+    $('recApiKey').focus();
+    setRecStatus('还差 API Key：在「识别设置」里粘贴硅基流动 sk- 开头的 Key 即可。', 'err');
+    toast('请先填入 API Key');
+    return;
+  }
+  const btn = $('btnRecognize');
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '识别中…（约数秒）';
+  setRecStatus('正在识别，请稍候…', '');
+  try{
+    const url = recSettings.baseURL.replace(/\/+$/, '') + '/chat/completions';
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + recSettings.apiKey },
+      body: JSON.stringify({
+        model: recSettings.model,
+        messages: [{ role:'user', content: [
+          { type:'image_url', image_url:{ url: pendingImage } },
+          { type:'text', text: REC_PROMPT }
+        ]}],
+        temperature: 0.1,
+        response_format: { type:'json_object' }
+      })
+    });
+    if(!resp.ok){
+      let detail = '';
+      try{ const j = await resp.json(); detail = (j.error && (j.error.message || j.error.type)) || j.message || ''; }catch(e){}
+      let hint = '';
+      if(resp.status === 400 || resp.status === 404){
+        hint = '——模型可能已下线或名称有误，请在「识别设置」改用 ' + REC_DEFAULT_MODEL + '，或到硅基流动控制台核对当前可用模型名';
+      }else if(resp.status === 401){
+        hint = '——API Key 无效，请重新粘贴（仅 sk- 开头那串）';
+      }else if(resp.status === 402){
+        hint = '——账户余额不足：请到硅基流动控制台「余额充值」充值，或完成实名认证后领取免费代金券，再到本页重试';
+      }else if(resp.status === 429){
+        hint = '——请求过于频繁，请稍后再试';
+      }
+      throw new Error('HTTP ' + resp.status + (detail ? ' · ' + detail : '') + hint);
+    }
+    const data = await resp.json();
+    const content = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+    if(!content){ throw new Error('返回内容为空'); }
+    const r = parseRecResult(content);
+    showRecResult(r);
+    setRecStatus(r.raw ? '已返回结果，但需手动录入。' : '识别完成，请核对后填入或直接录入。', '');
+  }catch(err){
+    setRecStatus('识别失败：' + err.message, 'err');
+    toast('识别失败：' + err.message);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+function applyRecResult(mode){
+  if(!pendingRecResult){ toast('尚无识别结果'); return; }
+  if(pendingRecResult.raw){ toast('结构化识别结果缺失，请手动录入'); return; }
+  const r = pendingRecResult;
+  if(r.nameCn)  $('pNameCn').value  = r.nameCn;
+  if(r.latin)   $('pLatin').value   = r.latin;
+  if(r.family)  $('pFamily').value  = r.family;
+  if(r.genus)   $('pGenus').value   = r.genus;
+  setSelectVal('pLifeForm', r.lifeForm);
+  setSelectVal('pNative',   r.native);
+  setSelectVal('pInvasive', r.invasive);
+  if(r.phenology && r.phenology !== '不详') $('pPhenology').value = r.phenology;
+  if(r.note)    $('pNote').value    = r.note;
+  clearFormError();
+  if(mode === 'add'){
+    $('pCount').value = '1';
+    addPlant(true);
+  }else{
+    toast('已填入录入卡，请补充株高 / 冠幅等实测数据后添加');
+  }
+}
+function initRecognition(){
+  loadRecSettings();
+  $('btnRecSettings').addEventListener('click', () => {
+    setRecSettingsOpen($('recSettings').hidden);
+  });
+  $('btnRecCapture').addEventListener('click', () => $('recFile').click());
+  $('recFile').addEventListener('change', (e) => { if(e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]); });
+  $('btnRecognize').addEventListener('click', recognizePlant);
+  $('recApiKey').addEventListener('input', saveRecSettings);
+  $('recModel').addEventListener('change', saveRecSettings);
+  $('recBaseURL').addEventListener('change', saveRecSettings);
+  $('recResult').addEventListener('click', (e) => {
+    if(e.target.closest('#btnRecFill')) applyRecResult('fill');
+    else if(e.target.closest('#btnRecAdd')) applyRecResult('add');
+  });
+}
+
+/* ---------- 快速参考库 ---------- */
+function buildRefSelect(){
+  const groups = [['乔木','乔木'],['灌木','灌木'],['地被','地被与草本'],['藤本','藤本'],['水生','水生']];
+  const html = ['<option value="">— 选择参考植物 —</option>'];
+  groups.forEach(([key,label]) => {
+    const items = PLANT_REF.filter(p => p.lifeForm === key);
+    if(!items.length) return;
+    html.push('<optgroup label="' + label + '">');
+    items.forEach(p => {
+      html.push('<option value="' + PLANT_REF.indexOf(p) + '">' + p.name + '（' + p.latin + '）</option>');
+    });
+    html.push('</optgroup>');
+  });
+  $('refSelect').innerHTML = html.join('');
+}
+function showRefDetail(){
+  const sel = $('refSelect');
+  const box = $('refDetail');
+  if(sel.value === ''){
+    box.innerHTML = '<p class="ref-empty">请在上方选择一种植物，查看科属、拉丁名与物候参考信息。</p>';
+    return;
+  }
+  const p = PLANT_REF[parseInt(sel.value,10)];
+  box.innerHTML =
+    '<div class="rd-name">' + p.name + '</div>' +
+    '<div class="rd-latin">' + p.latin + '</div>' +
+    '<dl class="rd-grid">' +
+      '<dt>科 · 属</dt><dd>' + p.family + ' · ' + p.genus + '</dd>' +
+      '<dt>生活型</dt><dd>' + p.lifeForm + '</dd>' +
+      '<dt>乡土 / 外来</dt><dd>' + p.native + '</dd>' +
+      '<dt>是否入侵</dt><dd>' + (p.invasive || '—') + '</dd>' +
+      '<dt>物候</dt><dd>' + p.phenology + '</dd>' +
+      '<dt>识别要点</dt><dd>' + (p.morph || p.note) + '</dd>' +
+      '<dt>备注</dt><dd>' + p.note + '</dd>' +
+    '</dl>';
+}
+function getSelectedRef(){
+  const sel = $('refSelect');
+  if(sel.value === ''){ toast('请先选择一种参考植物'); return null; }
+  return PLANT_REF[parseInt(sel.value,10)];
+}
+function applyRefToForm(p){
+  $('pNameCn').value    = p.name;
+  $('pLatin').value     = p.latin;
+  $('pFamily').value    = p.family;
+  $('pGenus').value     = p.genus;
+  $('pLifeForm').value  = p.lifeForm;
+  $('pPhenology').value = p.phenology;
+  $('pNative').value    = p.native;
+  if(p.invasive) $('pInvasive').value = p.invasive;
+  clearFormError();
+}
+/* 仅填入录入卡，学生再补实测数据 */
+function fillFromRef(){
+  const p = getSelectedRef(); if(!p) return;
+  applyRefToForm(p);
+  toast('已填入：' + p.name + '（请再补测株高 / 冠幅等实测数据）');
+}
+/* 一键直接录入：填卡 + 入库，现场快速记录 */
+function addFromRef(){
+  const p = getSelectedRef(); if(!p) return;
+  const dup = state.plants.filter(x => x.nameCn === p.name).length;
+  applyRefToForm(p);
+  $('pCount').value = '1';
+  if(addPlant(true)){
+    toast('已录入：' + p.name + (dup ? '（名录中已有 ' + dup + ' 条同名记录）' : ''));
+  }
+}
+
+/* ---------- 新建 / 清空 ---------- */
+function newSurvey(){
+  const has = state.plants.length > 0 || state.quadrats.length > 0 || Object.values(state.survey).some(v => v !== '');
+  if(has && !window.confirm('确定清空本次调研的全部数据？此操作不可撤销。')) return;
+  state = { survey:emptySurvey(), plants:[], quadrats:[] };
+  applySurveyToForm();
+  $('sDate').value = todayStr();          // 清空后自动补今天日期
+  state.survey = collectSurvey();
+  saveState();
+  clearPlantForm();
+  $('qCode').value=''; $('qLng').value=''; $('qLat').value=''; $('qNote').value='';
+  renderSummary();
+  renderQuadList(); renderQuadPlot(); syncGeoBtn();
+  toast('已清空，可开始新的调研');
+}
+
+/* ---------- 入场序列（IntersectionObserver 触发，尊重减弱动效偏好） ---------- */
+function initReveal(){
+  const items = document.querySelectorAll('.reveal');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce || !('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('is-in'));   // 直接显示，不做动效
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); }
+    });
+  }, { threshold:.08 });
+  items.forEach(el => io.observe(el));
+}
+
+/* ---------- 初始化 ---------- */
+function init(){
+  buildRefSelect();
+  initRecognition();
+  loadState();
+  applySurveyToForm();
+  if(!$('sDate').value) $('sDate').value = todayStr();   // 首次使用自动填今天
+  state.survey = collectSurvey();
+  saveState();
+  renderSummary();
+  renderQuadList(); renderQuadPlot(); syncGeoBtn();
+
+  // 调研表单：实时回写 + 自动保存
+  SURVEY_FIELDS.forEach(([id]) => {
+    const el = $(id);
+    const sync = () => { state.survey = collectSurvey(); saveState(); renderSummary(); };
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
+  });
+
+  // 录入卡：输入即清除错误态
+  ['pNameCn','pLatin'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      if($(id).value.trim()) clearFormError();
+    });
+  });
+
+  $('btnAdd').addEventListener('click', () => addPlant(false));
+  $('btnResetForm').addEventListener('click', clearPlantForm);
+  $('refSelect').addEventListener('change', showRefDetail);
+  $('btnRefFill').addEventListener('click', fillFromRef);
+  $('btnRefAdd').addEventListener('click', addFromRef);
+  $('btnExport').addEventListener('click', exportCSV);
+  $('btnCopy').addEventListener('click', copyCSV);
+  $('btnExportJson').addEventListener('click', exportJSON);
+  $('btnImportJson').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', (e) => { if(e.target.files && e.target.files[0]) importJSON(e.target.files[0]); });
+  $('btnSave').addEventListener('click', () => { saveState(); toast('已保存到本地缓存'); });
+  $('btnNew').addEventListener('click', newSurvey);
+
+  // 样方打点 + GeoJSON 导出
+  $('btnAddQuad').addEventListener('click', addQuadrat);
+  $('btnQuadClear').addEventListener('click', clearQuadrats);
+  $('btnExportGeoJSON').addEventListener('click', exportGeoJSON);
+
+  // 删除（事件委托，兼容动态生成的行）
+  $('sumBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-del]');
+    if(btn) deletePlant(btn.getAttribute('data-del'));
+  });
+  $('quadList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-qdel]');
+    if(btn) deleteQuadrat(btn.getAttribute('data-qdel'));
+  });
+
+  initReveal();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
